@@ -59,6 +59,7 @@ try {
   & npm.cmd ci --no-audit --no-fund --no-update-notifier
   if ($LASTEXITCODE) { throw 'Kunne ikke installere bibliotekene. Kontroller at maskinen er på nett, og prøv igjen.' }
 
+  if ($env:SLEKT_SJEKKET) { exit 0 } # Programmet er alt på vei til å starte.
   Write-Host ''
   Write-Host 'Alt er klart. Dobbeltklikk på «Start slektstre.cmd» for å åpne programmet.' -ForegroundColor Green
 } catch {

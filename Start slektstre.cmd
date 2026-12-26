@@ -10,6 +10,9 @@ curl.exe -s -f -m 3 -o nul http://localhost:8000/data/ && (
   exit /b 0
 )
 
+rem Ser etter en ny utgave. Alt på én linje, for oppdateringen bytter ut denne filen, som så leses på nytt.
+if not defined SLEKT_SJEKKET set "SLEKT_SJEKKET=1" & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0verktoy\sjekk.ps1" & if errorlevel 10 "%~f0"
+
 rem Node fra «Installer slektstre.cmd» brukes foran en annen.
 if exist "%LOCALAPPDATA%\Slektstre\node\node.exe" set "PATH=%LOCALAPPDATA%\Slektstre\node;%PATH%"
 where node >nul 2>nul || (

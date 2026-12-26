@@ -142,7 +142,7 @@ Menyvalg er funksjoner i `adv` (`visning.ts`) og går gjennom `runMenu`. Slektsk
 - Repoet https://github.com/slektstre/slektstre er **offentlig**. Grenen `main` er det brukerne får: alt som sendes dit med `git push`, hentes av `Oppdater slektstre.cmd`. Send bare når eieren ber om det og testene er grønne.
 - Ingenting fra den ekte slekten skal dit: ikke navn, steder, årstall eller id-er, heller ikke i commit-meldinger. `GEDCOM-instruks.md` bygger på den ekte filen og ligger derfor bare lokalt.
 - `react`, `master` og taggene er historikken fra før repoet ble offentlig. De ligger bare lokalt, og skal aldri sendes.
-- `verktoy/oppdater.ps1` henter `main` som zip og bytter ut mappene og filene i den, men aldri `data` og `bilder`. Den tar først en kopi av trærne i `data/sikkerhetskopi/oppdatering-…`, og setter den gamle utgaven tilbake hvis noe går galt. Mapper med `.git` røres ikke. `felles.ps1` har det den deler med `installer.ps1`.
+- `verktoy/oppdater.ps1` henter `main` som zip og bytter ut mappene og filene i den, men aldri `data` og `bilder`. Den tar først en kopi av trærne i `data/sikkerhetskopi/oppdatering-…`, og setter den gamle utgaven tilbake hvis noe går galt. Mapper med `.git` røres ikke. `sjekk.ps1` kjøres av startfilen og sammenligner `utgave.txt` med siste commit på `main`. GitHub fyller ut `utgave.txt` i zip-filen (`export-subst`), så den skal stå urørt i git. `felles.ps1` har det den deler med `installer.ps1`.
 
 ## claude.ai
 Programmet er bare lokalt. Den gamle artifacten oppdateres ikke lenger.

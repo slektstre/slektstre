@@ -9,4 +9,6 @@ Program for å lage, tegne og spille av slektstrær. Det kjører på din egen ma
 4. Dobbeltklikk på `Start slektstre.cmd` hver gang du vil bruke programmet.
 
 ## Hente ny utgave
-Lukk programmet, og dobbeltklikk på `Oppdater slektstre.cmd`. Trærne og bildene dine blir liggende. Ikke slett mappen, for de ligger i den (`data` og `bilder`).
+Programmet ser etter en ny utgave på GitHub hver gang det starter, og spør om du vil oppdatere. Det sender ingenting om slekten din. Du kan også lukke programmet og dobbeltklikke på `Oppdater slektstre.cmd`.
+
+Trærne og bildene dine blir liggende. Ikke slett mappen, for de ligger i den (`data` og `bilder`).

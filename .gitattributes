@@ -1,1 +1,3 @@
 * -text
+# GitHub skriver inn hvilken utgave dette er, når programmet lastes ned.
+/verktoy/utgave.txt export-subst

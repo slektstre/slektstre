@@ -1,0 +1,20 @@
+tests/ut/*
+!tests/ut/.gitkeep
+__pycache__/
+slekt.sikkerhetskopi-*.json
+slekt.flettet.json
+
+# Ekte slektsdata skal aldri inn i git
+/GEDCOM-instruks.md
+/.oppdatering/
+/*.json
+/*.GED
+/bilder/
+/data/
+/*.ged
+!/package.json
+!/package-lock.json
+!/tsconfig*.json
+
+node_modules/
+dist/

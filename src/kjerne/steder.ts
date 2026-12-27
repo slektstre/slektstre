@@ -21,6 +21,8 @@ export const textBits = (T: Tree, s: string, own?: Own): [string, Place | null][
 export function cleanOwn(raw: Raw, place: string | undefined, ...texts: (string | undefined)[]): Own {
   const l = cleanPlaces(raw); return Object.fromEntries(Object.entries(l).filter(([k]) => k === place || texts.some(s => placeBits(s, { [k]: true }).some(b => b[1]))));
 }
+/** Rettes stedet til noe som inneholder det gamle, som «Lindås» til «Lindås skole», følger det egne punktet med. */
+export const moveSpot = (e: { at?: Own }, old: string | undefined, now: string): void => { if (old && now && old !== now && e.at?.[old] && (now.includes(old) || old.includes(now))) { e.at[now] = e.at[old]; delete e.at[old]; } };
 export const nameBits = (T: Tree, p: Id): [string, Place | null][] => { const P = T.people[p]; return placeBits(P.name, Object.fromEntries(Object.entries(P.loc || {}).map(([w, k]) => [w, placeOf(T, k)]))); };
 
 // Alle steder med kjent plassering, ett per punkt: {lat, lon, name, u, as: [skrivemåter], who: {person: [{t: hendelse, 'gard' eller 'notat', y, v}]}}.

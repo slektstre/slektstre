@@ -36,6 +36,8 @@ Program for å lage, tegne og spille av slektstrær. Bygges med Vite, TypeScript
   - `peker.ts` (flytte og zoome utsnittet, og klikk), `tidslinje.ts`
   - `eksport.ts` (SVG, PNG, PDF, JSON, GEDCOM), `filer.ts` (åpning og fletting), `visning.ts` (bytte av visning, Bla/Rediger, taster, oppstart)
 - `server/`: den lille serverdelen, utvidelser av Vite som gjelder både `dev` og `preview`. `traer.ts` lagrer trærne i `data/<id>.json`, `bilder.ts` bildene i `bilder/`, og `felles.ts` har det de deler (`route` slipper bare til programmet selv). `SLEKT_DATA` og `SLEKT_BILDER` gir andre mapper.
+  - `disk.ts`: lesing av trærne og låsen `data/.las`, som `traer.ts` og `mcp.ts` deler. Alt som leser eller skriver i `data/`, går gjennom `inTurn`.
+  - `mcp.ts`: AI-tilgangen, se «AI-tilgang (MCP)»
 - `src/kart/`: `kartflate.ts` (`slippy`: kartbilder, flytting og zoom), `velger.ts` (`pickMap`, kartvelgeren), `stedsnavn.ts` (regning med punkter, søk og navn rundt et punkt, uten DOM) og `stedskart.ts` (knappen «Kart», alle steder i slekten med navnemerkede markører)
 - `verktoy/flett.js` (krever Node 22.18, som leser TypeScript direkte): fletter en GEDCOM-fil inn i en JSON-fil med Node, med de samme funksjonene som programmet.
 - `GEDCOM-instruks.md` (bare lokalt, ikke i git): beskrivelsen feltene, importreglene og flettingen er laget etter.
@@ -128,6 +130,15 @@ Menyvalg er funksjoner i `adv` (`visning.ts`) og går gjennom `runMenu`. Slektsk
 - Før hver fletting lagres en sikkerhetskopi i `data/sikkerhetskopi/`. Går ikke det, endres ingenting. Etterpå blir man bedt om å sende treet tilbake, om ikke den andre alt har det samme (`compare`).
 - Bildene går gjennom `packTree` og `unpack` som ellers. Eieren planlegger å flytte dem til en felles tjeneste på nett, så treet bare har id eller adresse.
 - Hendelser har ikke id-er, og kobles etter innhold (`align`). Foreldre velges per barn, så ingen havner hos to par, og `ring` hindrer at noen blir sin egen forfader.
+
+## AI-tilgang (MCP)
+`server/mcp.ts` er en egen prosess som AI-programmet starter (`node server/mcp.ts`, stdio), uavhengig av om programmet kjører. `.mcp.json` kobler den til Claude Code. Den bruker `@modelcontextprotocol/server` og `zod`, som ikke er med i det bygde programmet.
+- Alle endringer går gjennom `edit(T, edits)` i `kjerne/redigering.ts`: en ren funksjon, alt eller ingenting, som kaster en melding skrevet for AI-en. Nye måter å endre på blir en ny `op` der og i skjemaet `change` i `mcp.ts`.
+- Skjemaene er strenge, så et feilskrevet felt gir feil og ikke blir oversett. Navn på verktøy og felt er engelske, beskrivelsene norske.
+- Første endring av et tre i hver prosess lagrer `data/sikkerhetskopi/ai-<id>-<tid>.json`. `undo_edit` virker bare når filen er slik AI-en etterlot den. Hele trær kan ikke slettes herfra.
+- Det åpne programmet henter endringene med `refresh` når vinduet får fokus. Er noe ulagret der, blir det en kopi (`fork`).
+- Skriv aldri til stdout i `mcp.ts`, for der går protokollen. Bruk `console.error`.
+- Tester: `kjerne/tester/redigering.test.ts` og `tests/mcp.py`.
 
 ## Lagring
 - Ekte slektsdata skal aldri inn i git. `.gitignore` stopper `.json` og `.ged` i prosjektroten.

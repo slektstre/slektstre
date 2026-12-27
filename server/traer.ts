@@ -2,19 +2,14 @@
 // GET /data/ gir alle trærne, PUT /data/<id> lagrer ett, og DELETE /data/<id> flytter det til `data/slettet/`.
 // GET og PUT /data/utgaver/<id> er utgavene som er delt med andre, og /data/sikkerhetskopi/<id> kopiene fra før en fletting.
 // `rev` er en kontrollsum av filen. Den som lagrer eller sletter, må oppgi utgaven den bygger på (`If-Match`, tom for et nytt tre), ellers blir svaret 412. Slik overskriver to faner aldri hverandre.
-import { mkdir, readdir, readFile, rename } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { mkdir, readFile, rename } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { Plugin } from 'vite';
+import { disk, isTree } from './disk.ts';
 import { body, end, put, route, sum } from './felles.ts';
 
-const isTree = (s: string): boolean => { try { const T = JSON.parse(s); return !!T && typeof T.people === 'object' && !!T.people && typeof T.unions === 'object' && !!T.unions; } catch { return false; } };
-
 export function traer(dir = process.env.SLEKT_DATA || 'data'): Plugin {
-  const root = resolve(dir), bin = join(root, 'slettet');
-  const read = (id: string): Promise<string | null> => readFile(join(root, `${id}.json`), 'utf8').catch(e => { if (e.code === 'ENOENT') return null; throw e; });
-  const ids = async (d: string, re: RegExp): Promise<string[]> => (await readdir(d).catch(e => { if (e.code === 'ENOENT') return []; throw e; })).map(f => f.match(re)?.[1]).filter(x => x !== undefined);
-  // Én om gangen, så ingen kan komme imellom kontrollen av utgaven og lagringen.
-  let line: Promise<unknown> = Promise.resolve(); const inTurn = (f: () => Promise<void>): Promise<void> => { const p = line.then(f); line = p.catch(() => {}); return p; };
+  const { root, read, ids, inTurn } = disk(dir), bin = join(root, 'slettet');
   return route('slekt-traer', '/data', async (q, r, id) => {
     if (!id && q.method === 'GET') return inTurn(async () => {
       const l: string[] = [], have = new Set<string>();

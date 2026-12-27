@@ -48,6 +48,9 @@ export function parseDate(s: unknown): GDate | null {
   if (!o.q && (m = t.match(/^(\d{4}) ?(?:-|–|\.) ?(\d{4})$/))) return cleanDate({ y: +m[1], q: 'mellom', y2: +m[2], ...o });
   const p = plain(t); if (!p) return lost(); const bad = p.bad; delete p.bad; return cleanDate({ ...p, ...o, ...(bad ? { raw } : {}) });
 }
+export const HOW = 'Skriv for eksempel 1948, 24.3.1948, mars 1948, ca. 1948 eller før 1948.';
+/** Tekst til dato. null betyr tomt felt. Kaster en melding når teksten ikke kan forstås. */
+export function dateIn(s: string): GDate | null { s = (s || '').trim(); if (!s) return null; const d = parseDate(s); if (!d || d.raw && !/^(FROM|TO|BET) /i.test(d.raw)) throw HOW; return d; }
 // Norsk tekst. parseDate leser den tilbake til samme dato.
 export function fmtDate(d: GDate | null | undefined): string {
   if (!d) return ''; if (d.raw) return d.raw; const day = [d.d && d.d + '.', d.m && MONTHS[d.m - 1], d.y].filter(Boolean).join(' ');

@@ -1,6 +1,6 @@
 // Hendelser, notater, kilder og steder på personer og par.
 import { drop, ensure, find, stillTogether } from '../kjerne/hendelser.ts';
-import { placeBits, placeOf } from '../kjerne/steder.ts';
+import { moveSpot, placeBits, placeOf } from '../kjerne/steder.ts';
 import type { Ev, EventType, GDate, Id, Img, Own, Person, Place, Source, Union } from '../kjerne/typer.ts';
 import { change } from './endringer.ts';
 import { canon, fresh } from './felt.ts';
@@ -21,8 +21,6 @@ const setSpot = (r: Picked, o?: Spotted): void => {
 };
 // Punkter som er valgt i en dialog, lagres bare når stedet fortsatt står i teksten.
 const setSpots = (o: Spotted, pend: Picked[], places: string[], notes: string[]): void => pend.forEach(r => { if (places.some(s => s.replace(/\s+/g, ' ') === r.text) || notes.some(s => placeBits(s, { [r.text]: r }).some(b => b[1]))) setSpot(r, o); });
-/** Rettes stedet til noe som inneholder det gamle, som «Lindås» til «Lindås skole», følger det egne punktet med. */
-export const moveSpot = (e: Spotted, old: string | undefined, now: string): void => { if (old && now && old !== now && e.at?.[old] && (now.includes(old) || old.includes(now))) { e.at[now] = e.at[old]; delete e.at[old]; } };
 
 /** v er undefined når typen ikke har noen beskrivelse. */
 export interface EventText { t: EventType; v?: string; date: GDate | null; place: string; note: string; src: Source[]; img?: Img[] }

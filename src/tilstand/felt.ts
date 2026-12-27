@@ -1,14 +1,12 @@
 // Felt som lagres når de endres, i sidepanelet og i familietabellene.
-import { fmtDate, parseDate } from '../kjerne/datoer.ts';
+import { dateIn, fmtDate, HOW } from '../kjerne/datoer.ts';
 import { drop, ensure, eventOf, setDate, stillTogether, YEAR } from '../kjerne/hendelser.ts';
+import { moveSpot } from '../kjerne/steder.ts';
 import type { EventType, GDate, Holder, Id, Raw, Union, YearKey } from '../kjerne/typer.ts';
 import { change } from './endringer.ts';
 import { lager } from './lager.ts';
-import { moveSpot } from './opplysninger.ts';
 
-export const HOW = 'Skriv for eksempel 1948, 24.3.1948, mars 1948, ca. 1948 eller før 1948.';
-/** Tekst til dato. null betyr tomt felt. Kaster en melding når teksten ikke kan forstås. */
-export function dateIn(s: string): GDate | null { s = (s || '').trim(); if (!s) return null; const d = parseDate(s); if (!d || d.raw && !/^(FROM|TO|BET) /i.test(d.raw)) throw HOW; return d; }
+export { dateIn, HOW };
 export const dateOf = (o: Holder, t: EventType): GDate | undefined => eventOf(o, t)?.date;
 export const dateText = (o: Holder, t: EventType): string => fmtDate(dateOf(o, t));
 /** Likt innhold gir lik tekst, uansett rekkefølge på feltene. */

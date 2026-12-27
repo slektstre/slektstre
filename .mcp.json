@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "slektstre": { "command": "node", "args": ["server/mcp.ts"] }
+  }
+}

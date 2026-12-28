@@ -1,8 +1,9 @@
 // Lagrer slektstrærne som JSON-filer i mappen `data/`, én fil per tre.
 // GET /data/ gir alle trærne, PUT /data/<id> lagrer ett, og DELETE /data/<id> flytter det til `data/slettet/`.
 // GET og PUT /data/utgaver/<id> er utgavene som er delt med andre, og /data/sikkerhetskopi/<id> kopiene fra før en fletting.
+// GET /data/merke er en kort tekst som endrer seg når et tre gjør det. Programmet spør ofte om den, så filene blir ikke lest.
 // `rev` er en kontrollsum av filen. Den som lagrer eller sletter, må oppgi utgaven den bygger på (`If-Match`, tom for et nytt tre), ellers blir svaret 412. Slik overskriver to faner aldri hverandre.
-import { mkdir, readFile, rename } from 'node:fs/promises';
+import { mkdir, readFile, rename, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { disk, isTree } from './disk.ts';
@@ -21,6 +22,10 @@ export function traer(dir = process.env.SLEKT_DATA || 'data'): Plugin {
       const gone = [...new Set(await ids(bin, /^([a-z0-9]{1,40})\.\d+\.json$/))].filter(id => !have.has(id));
       end(r, 200, `{"trees":{${l.join()}},"deleted":${JSON.stringify(gone)}}`, 'application/json');
     });
+    if (id === 'merke' && q.method === 'GET') {
+      const l = await Promise.all((await ids(root, /^([a-z0-9]{1,40})\.json$/)).sort().map(async id => { const s = await stat(join(root, `${id}.json`)).catch(() => null); return s ? `${id}:${s.mtimeMs}:${s.size}` : ''; }));
+      return end(r, 200, l.join());
+    }
     // Utgavene som er delt med andre, og sikkerhetskopiene. De skrives én gang og endres aldri.
     const kept = id.match(/^(utgaver|sikkerhetskopi)\/([a-z0-9-]{1,80})$/);
     if (kept) {

@@ -11,6 +11,8 @@ export async function readDisk(): Promise<Disk | null> {
   const r = await fetch(url()); if (r.status === 404) return null; if (!r.ok) throw Error(`Trærne ble ikke hentet (${r.status})`);
   const d = await r.json(); for (const x of Object.values<{ tree: Tree & { format?: string; version?: number } }>(d.trees)) { delete x.tree.format; delete x.tree.version; } return d;
 }
+/** En tekst som endrer seg når et av trærne på disken gjør det. */
+export async function diskMark(): Promise<string> { const r = await fetch(url('merke')); if (!r.ok) throw Error(`Fikk ikke merket (${r.status})`); return r.text(); }
 async function send(method: string, id: string, rev = '', body?: string): Promise<string> {
   const r = await fetch(url(id), { method, body, headers: { 'If-Match': rev } }); if (r.status === 412) throw new Conflict(); if (!r.ok) throw Error(`Treet ble ikke lagret (${r.status})`); return r.text();
 }

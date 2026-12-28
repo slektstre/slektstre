@@ -10,7 +10,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run && python tests/alle.py",
-    "test:kjerne": "vitest"
+    "test:kjerne": "vitest",
+    "utvidelse": "npx -y @anthropic-ai/mcpb@2.1.2 pack verktoy/claude slektstre.mcpb"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

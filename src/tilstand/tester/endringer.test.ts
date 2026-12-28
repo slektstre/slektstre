@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { berg, id, navn } from '../../kjerne/tester/hjelp.ts';
 import type { Tree } from '../../kjerne/typer.ts';
 import { kinship, ties } from '../../kjerne/slektskap.ts';
-import { addTree, change, claimTree, connect, deleteTree, flush, loadTrees, openTree, redo, refresh, start, undo, unsaved } from '../endringer.ts';
+import { addTree, change, claimTree, connect, deleteTree, flush, follow, loadTrees, openTree, redo, refresh, start, undo, unsaved } from '../endringer.ts';
 import { tieAll } from '../koblinger.ts';
 import { lager, reset, store } from '../lager.ts';
 
@@ -55,12 +55,12 @@ test('innstillinger og åpent tre huskes til neste gang', () => {
 test('det første tomme treet får en plass når det tas i bruk', () => { expect(lager.tid).toBeNull(); claimTree(); change(() => { T().people.a = { name: 'A', born: null, died: null, o: 1 }; }); flush(); expect(lagret()).toMatchObject([{ name: 'Mitt slektstre' }]); });
 
 describe('med trærne på disken', () => {
-  let filer: Record<string, { tree: Tree; rev: string }>, slettet: string[], nede: boolean, n: number; const tre = (name: string): Tree => ({ name, people: {}, unions: {} }), navnene = () => Object.values(filer).map(f => f.tree.name).sort();
+  let filer: Record<string, { tree: Tree; rev: string }>, slettet: string[], nede: boolean, n: number, hentet: number; const tre = (name: string): Tree => ({ name, people: {}, unions: {} }), navnene = () => Object.values(filer).map(f => f.tree.name).sort();
   const svar = (status: number, b: unknown = '') => ({ status, ok: status < 300, json: async () => structuredClone(b), text: async () => String(b) }), vent = (ms = 600) => vi.advanceTimersByTimeAsync(ms);
   beforeEach(() => {
-    filer = {}; slettet = []; nede = false; n = 0;
+    filer = {}; slettet = []; nede = false; n = hentet = 0;
     vi.stubGlobal('fetch', async (url: string, o?: { method: string; body?: string; headers: { 'If-Match': string } }) => {
-      if (nede) throw TypeError('nede'); const id = url.split('data/')[1]; if (!o) return svar(200, { trees: filer, deleted: slettet });
+      if (nede) throw TypeError('nede'); const id = url.split('data/')[1]; if (id === 'merke') return svar(200, Object.entries(filer).map(([k, f]) => k + f.rev).join()); if (!o) { hentet++;  return svar(200, { trees: filer, deleted: slettet }); }
       if ((filer[id]?.rev || '') !== o.headers['If-Match']) return svar(412); if (o.method === 'DELETE') { delete filer[id]; slettet.push(id); return svar(204); }
       const { format: _f, version: _v, ...tree } = JSON.parse(o.body!); filer[id] = { tree, rev: 'r' + ++n }; return svar(200, filer[id].rev);
     });
@@ -78,5 +78,14 @@ describe('med trærne på disken', () => {
   test('en fil som er blitt borte, lagres på nytt', async () => { await start(); addTree(tre('A')); await vent(); filer = {}; await start(); await vent(); expect(navnene()).toEqual(['A']); });
   test('fullt lager i nettleseren hindrer ikke disken', async () => { await start(); full = true; addTree(tre('A')); await vent(); expect([navnene(), lager.status]).toEqual([['A'], 'Lagret på disken']); });
   test('svarer ikke disken, brukes kopien til den er tilbake', async () => { addTree(tre('A')); flush(); nede = true; const p = start(); await vent(2000); await p; expect([T().name, lager.status, unsaved()]).toEqual(['A', 'Ikke lagret', true]); nede = false; await vent(9000); expect([navnene(), unsaved()]).toEqual([['A'], false]); });
+  test('endringer utenfra beholder valget og kan angres', async () => {
+    lager.edit = true; await start(); addTree(berg()); await vent(); const id = lager.tid!, ny = structuredClone(T()); ny.people.g1.name = 'Fra AI'; lager.sel = 'g1'; filer[id] = { tree: ny, rev: 'ai' }; await follow();
+    expect([T().people.g1.name, lager.sel, lager.past.length, lager.message?.undo]).toEqual(['Fra AI', 'g1', 1, true]); undo(); await vent(); expect([T().people.g1.name, filer[id].tree.people.g1.name, Object.keys(filer).length]).toEqual(['Pia Berg', 'Pia Berg', 1]);
+  });
+  test('trærne hentes bare når noe er nytt, og ikke mens noe er ulagret', async () => {
+    await start(); addTree(tre('A')); await vent(); await follow(); const før = hentet; await follow(); await follow(); expect(hentet).toBe(før);
+    filer[lager.tid!] = { tree: tre('B'), rev: 'b' }; lager.dialog = { n: 1 } as never; await follow(); expect(T().name).toBe('A'); lager.dialog = null; await follow(); expect([T().name, hentet]).toEqual(['B', før + 1]); nede = true; await follow(); expect(T().name).toBe('B');
+  });
+  test('det første treet åpnes av seg selv, og et slettet lukkes', async () => { await start(); expect(lager.tid).toBeNull(); filer.t1 = { tree: tre('Fra AI'), rev: '1' }; await follow(); expect([lager.tid, T().name]).toEqual(['t1', 'Fra AI']); delete filer.t1; await follow(); expect(lager.tid).toBeNull(); });
   test('hentes på nytt når det er endret i et annet vindu', async () => { await start(); addTree(tre('A')); await vent(); filer[lager.tid!] = { tree: tre('Ny'), rev: 'x' }; change(() => { T().name = 'Min'; }); await refresh(); expect(T().name).toBe('Min'); undo(); await vent(3000); filer[lager.tid!] = { tree: tre('Nyest'), rev: 'z' }; await refresh(); expect(T().name).toBe('Nyest'); });
 });

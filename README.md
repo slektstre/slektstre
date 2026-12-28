@@ -8,28 +8,35 @@ Program for å lage, tegne og spille av slektstrær. Det kjører på din egen ma
 3. Dobbeltklikk på `Installer slektstre.cmd`. Advarer Windows om en ukjent utgiver, velger du «Mer info» og «Kjør likevel».
 4. Dobbeltklikk på `Start slektstre.cmd` hver gang du vil bruke programmet.
 
-## La en AI hjelpe til
-En AI som støtter MCP, kan lese, bygge, utvide og redigere trærne dine. Den bruker de samme filene som programmet, og programmet trenger ikke å være åpent.
+## Bruke Claude i slektstreet
+Claude kan lese, bygge, utvide og redigere trærne dine. Du trenger appen [Claude for Windows](https://claude.com/download), og Slektstre må være installert som beskrevet over.
 
-**Merk:** Det AI-en leser fra treet, sendes til leverandøren av AI-en. Tenk særlig på opplysninger om personer som lever.
+**Merk:** Det Claude leser fra treet, sendes til Anthropic. Tenk særlig på opplysninger om personer som lever.
 
-- **Claude Code:** Start `claude` i denne mappen, og godkjenn serveren `slektstre`.
-- **Claude Desktop:** Velg «Settings», «Developer» og «Edit Config», og legg inn dette med stien til din egen mappe. Start deretter Claude på nytt.
+### Koble til (én gang)
+1. Åpne Claude, og velg «Settings» og «Desktop app».
+2. Klikk på «Manage» ved siden av «Extensions», helt nederst på siden.
+3. Klikk på «Advanced settings», og deretter «Install Extension…» under «Extension Developer».
+4. Velg filen `slektstre.mcpb` i mappen til Slektstre, og godta installeringen.
+5. Når Claude spør etter «Mappen med Slektstre», velger du mappen der `Start slektstre.cmd` ligger.
+6. **Slå på utvidelsen** med bryteren på siden til Slektstre under «Extensions». Claude gjør det ikke selv.
+7. Start en ny chat, og skriv: «Vis trærne i Slektstre.»
 
-```json
-{
-  "mcpServers": {
-    "slektstre": {
-      "command": "node",
-      "args": ["C:\\Users\\navn\\Documents\\slektstre\\server\\mcp.ts"]
-    }
-  }
-}
-```
+I eldre utgaver av Claude ligger «Extensions» rett under «Settings».
 
-Fant ikke Claude `node`, skriver du hele stien i `command`. Har du brukt `Installer slektstre.cmd`, kan den være `C:\\Users\\navn\\AppData\\Local\\Slektstre\\node\\node.exe`.
+### Bruke det
+Skriv hva du vil ha gjort, og hvilket tre det gjelder: «Legg til Kari Moe, født 1901, i treet Slekten Vik» eller «Finn årstall som ikke kan stemme». Slektstre trenger ikke å være åpent. Er det åpent, vises endringene av seg selv etter et par sekunder.
 
-Be for eksempel om «Legg til besteforeldrene mine i slektstreet» eller «Finn årstall som ikke kan stemme». Endringene vises når du går tilbake til programmet. Første gang AI-en endrer et tre i en økt, legges det en kopi i `data/sikkerhetskopi`, og du kan be den angre.
+Første gang Claude endrer et tre i en økt, legges det en kopi i `data/sikkerhetskopi`. Du kan også be Claude angre.
+
+### Virker det ikke?
+- **Claude leter andre steder, for eksempel i filer eller Notion:** Da er utvidelsen som regel slått av. Slå den på (punkt 6), og start en ny chat. Hjelper ikke det, avslutt Claude helt (høyreklikk på ikonet ved klokken og velg «Quit»), og start på nytt.
+- **Utvidelsen gir feil:** Kontroller at riktig mappe er valgt i innstillingene for utvidelsen, og kjør `Installer slektstre.cmd` på nytt. Årsaken står i filen som begynner med `mcp-server-`, i mappen `%LOCALAPPDATA%\Claude\logs`.
+- **«Install Extension…» mangler:** I en jobb- eller skolekonto kan administratoren ha sperret for egne utvidelser.
+- **Du har flyttet mappen:** Velg den nye plasseringen i innstillingene for utvidelsen.
+
+### Claude Code
+Start `claude` i mappen til Slektstre, og godkjenn serveren `slektstre`. Den er alt satt opp i `.mcp.json`.
 
 ## Hente ny utgave
 Programmet ser etter en ny utgave på GitHub hver gang det starter, og spør om du vil oppdatere. Det sender ingenting om slekten din. Du kan også lukke programmet og dobbeltklikke på `Oppdater slektstre.cmd`.

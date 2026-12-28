@@ -1,0 +1,18 @@
+{
+  "manifest_version": "0.3",
+  "name": "slektstre",
+  "display_name": "Slektstre",
+  "version": "1.0.0",
+  "description": "Les, bygg, utvid og rediger slektstrærne dine i Slektstre.",
+  "long_description": "Gir Claude tilgang til slektstrærne i programmet Slektstre på denne maskinen. Programmet må være installert, men trenger ikke å være åpent. Det Claude leser fra trærne, sendes til Anthropic.",
+  "author": { "name": "Slektstre", "url": "https://github.com/slektstre/slektstre" },
+  "server": {
+    "type": "node",
+    "entry_point": "start.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/start.js", "${user_config.mappe}"] }
+  },
+  "user_config": {
+    "mappe": { "type": "directory", "title": "Mappen med Slektstre", "description": "Mappen der «Start slektstre.cmd» ligger.", "required": true }
+  },
+  "compatibility": { "platforms": ["win32"] }
+}

@@ -3,14 +3,14 @@ import { uid } from '../kjerne/felles.ts';
 import { clean } from '../kjerne/modell.ts';
 import { kinship, ties } from '../kjerne/slektskap.ts';
 import type { Id, Share, Tree } from '../kjerne/typer.ts';
-import { Conflict, dropTree, putTree, readDisk, type Disk } from './disk.ts';
+import { Conflict, diskMark, dropTree, putTree, readDisk, type Disk } from './disk.ts';
 import { tieAll, tieOne } from './koblinger.ts';
 import { lager, noneHidden, store, type Duo } from './lager.ts';
 import { toast } from './melding.ts';
 import { pref } from './pref.ts';
 
-/** Hvordan treet tegnes etterpå. `pivot` står i ro, og `fit` viser alt eller bare disse. */
-export interface DrawOptions { pivot?: Id | null; fit?: boolean | Set<Id>; from?: Id | null }
+/** Hvordan treet tegnes etterpå. `pivot` står i ro, og `fit` viser alt eller bare disse. `whole` viser alt når hele treet var synlig og ingen er valgt. */
+export interface DrawOptions { pivot?: Id | null; fit?: boolean | Set<Id>; from?: Id | null; whole?: boolean }
 
 // Det lageret trenger fra grensesnittet. tegning/tre.ts kobler det til.
 const ui = {
@@ -107,13 +107,28 @@ export async function start(): Promise<void> {
   for (let n = 0; ; n++) try { disk = await readDisk(); break; } catch { if (n > 1) { offline = true; break; } await new Promise(r => setTimeout(r, 500)); }
   loadTrees(disk, offline);
 }
-/** Er et tre endret i et annet vindu, hentes det på nytt. Kalles når man kommer tilbake til vinduet. */
-export async function refresh(): Promise<void> {
-  const busy = () => !revs || unsaved() || !!lager.dialog; if (busy()) return;
-  const d = await readDisk().catch(() => null); if (!d || busy()) return;
-  const id = lager.tid, was = revs!, trees: Record<string, Tree> = {}; revs = {}; for (const [k, x] of Object.entries(d.trees)) { trees[k] = was[k] === x.rev && lager.trees[k] || x.tree; revs[k] = x.rev; }
-  if (JSON.stringify(was) === JSON.stringify(revs)) return;
-  lager.trees = trees; mirror(); if (id && was[id] !== revs[id]) { openTree(revs[id] ? id : Object.keys(trees)[0] || null); toast('Treet er endret i et annet vindu, og er hentet på nytt.'); }
+/**
+ * Er et tre endret et annet sted, for eksempel av en AI, hentes det på nytt. Det åpne treet endres som med `change`: utsnittet og det valgte beholdes, og det kan angres.
+ * Svarer om vi nå har det som ligger på disken. Bare én henting om gangen, så et gammelt svar aldri kommer sist.
+ */
+export const refresh = (): Promise<boolean> => fetching ??= fetchTrees().finally(() => { fetching = null; });
+let fetching: Promise<boolean> | null = null;
+async function fetchTrees(): Promise<boolean> {
+  const busy = () => !revs || unsaved() || !!lager.dialog; if (busy()) return false;
+  const was = { ...revs! }, same = () => JSON.stringify(was) === JSON.stringify(revs), d = await readDisk().catch(() => null); if (!d || busy() || !same()) return false; // Lagret vi noe imens, kan svaret være gammelt.
+  const { tid: id, T } = store.getState(), trees: Record<string, Tree> = {}; revs = {}; for (const [k, x] of Object.entries(d.trees)) { trees[k] = was[k] === x.rev && lager.trees[k] || x.tree; revs[k] = x.rev; }
+  if (same()) return true;
+  lager.trees = trees; mirror(); const now = id && trees[id];
+  if (!id) { const made = Object.keys(trees).find(k => !was[k]); if (made) openTree(made); } // Ingenting var lagret, så det første treet åpnes.
+  else if (!now) { openTree(Object.keys(trees)[0] || null); toast('Treet er slettet et annet sted.'); }
+  else if (T && was[id] !== revs[id]) { store.setState(s => ({ past: [...s.past, JSON.stringify(T)].slice(-STEPS), future: [] })); tidy(now); ui.draw({ whole: true }); toast('Treet er endret et annet sted, og er oppdatert her.', lager.edit); }
+  return true;
+}
+let seen: string | null = null;
+/** Ser etter endringer på disken. Kalles ofte, og henter trærne bare når noe er nytt. */
+export async function follow(): Promise<void> {
+  if (!revs || unsaved() || lager.dialog) return;
+  const m = await diskMark().catch(() => null); if (m !== null && m !== seen && await refresh()) seen = m;
 }
 
 // ---------- Lagring ----------

@@ -1,4 +1,4 @@
-import { change, claimTree, flush, redo, refresh, start, undo, unsaved } from '../tilstand/endringer.ts';
+import { change, claimTree, flush, follow, redo, refresh, start, undo, unsaved } from '../tilstand/endringer.ts';
 import { moveOld } from '../tilstand/bilder.ts';
 import { mk, readPerson } from '../tilstand/handlinger.ts';
 import { lager } from '../tilstand/lager.ts';
@@ -7,6 +7,7 @@ import './peker.ts';
 import { exporter } from './eksport.ts';
 import { $, T, tre } from './felles.ts';
 import { camApply, fitCam, glide, settle, zoom } from './kamera.ts';
+import { isHeld } from '../flate/vent.ts';
 import { isFull, refit, setFull, timeClose, timeOpen } from './tidslinje.ts';
 import { draw } from './tre.ts';
 import { goTo, inspect, select, showTies } from './valg.ts';
@@ -58,9 +59,12 @@ addEventListener('keydown', e => { const typing = /INPUT|SELECT|TEXTAREA/.test((
 addEventListener('resize', () => { if (T() && lager.view === 'tree' && tre.L) { camApply(); if (isFull()) refit(); } });
 document.fonts?.ready.then(() => { if (T() && tre.L && lager.view === 'tree' && $('time').hidden) draw(); });
 // Kalles fra main.ts når alle filene er lastet, så krokene deres er på plass før treet tegnes.
-export async function boot(): Promise<void> { await start(); $('load').hidden = true; if (lager.view === 'fam') setView('fam'); moveOld(); }
+export async function boot(): Promise<void> { await start(); $('load').hidden = true; if (lager.view === 'fam') setView('fam'); moveOld(); void watch(); }
 // Er noe ikke lagret, spør nettleseren før fanen lukkes. Det gjelder også et felt man holder på å skrive i, og en åpen dialog der noe er fylt ut.
 type Input = HTMLInputElement & HTMLTextAreaElement;
 const halfDone = (): boolean => !!document.querySelector('[data-changed]') || [...document.querySelectorAll<Input>('#dlg[open] :is(input:not([type=file]),textarea),#first input')].some(e => e.offsetParent && (e.type === 'checkbox' || e.type === 'radio' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue));
 addEventListener('beforeunload', e => { const half = halfDone(), a = document.activeElement; if (a instanceof HTMLInputElement && a.dataset.f) a.blur(); flush(); if (unsaved() || half) e.preventDefault(); });
 addEventListener('focus', () => { void refresh(); });
+// Det en AI eller et annet vindu endrer, vises av seg selv. Ikke midt i noe: et drag, et halvskrevet felt eller tidslinjen.
+const EVERY = 1500;
+async function watch(): Promise<void> { if (!document.hidden && !isHeld() && !halfDone() && !lager.timeOn) await follow().catch(e => console.error(e)); setTimeout(watch, EVERY); }

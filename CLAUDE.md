@@ -136,14 +136,15 @@ Menyvalg er funksjoner i `adv` (`visning.ts`) og går gjennom `runMenu`. Slektsk
 - Alle endringer går gjennom `edit(T, edits)` i `kjerne/redigering.ts`: en ren funksjon, alt eller ingenting, som kaster en melding skrevet for AI-en. Nye måter å endre på blir en ny `op` der og i skjemaet `change` i `mcp.ts`.
 - Skjemaene er strenge, så et feilskrevet felt gir feil og ikke blir oversett. Navn på verktøy og felt er engelske, beskrivelsene norske.
 - Første endring av et tre i hver prosess lagrer `data/sikkerhetskopi/ai-<id>-<tid>.json`. `undo_edit` virker bare når filen er slik AI-en etterlot den. Hele trær kan ikke slettes herfra.
-- Det åpne programmet henter endringene med `refresh` når vinduet får fokus. Er noe ulagret der, blir det en kopi (`fork`).
+- Det åpne programmet viser endringene av seg selv, se «Lagring». Er noe ulagret der, blir det en kopi (`fork`).
 - Skriv aldri til stdout i `mcp.ts`, for der går protokollen. Bruk `console.error`.
-- Tester: `kjerne/tester/redigering.test.ts` og `tests/mcp.py`.
+- `slektstre.mcpb` er utvidelsen for Claude Desktop, pakket av `verktoy/claude/` med `npm run utvidelse`. Den er bare en starter (`start.js`) som kjører `server/mcp.ts` i mappen brukeren velger, så den sjelden må endres. Pakk den på nytt når noe i `verktoy/claude/` er endret.
+- Tester: `kjerne/tester/redigering.test.ts` og `tests/mcp.py`, som også kjører den pakkede utvidelsen.
 
 ## Lagring
 - Ekte slektsdata skal aldri inn i git. `.gitignore` stopper `.json` og `.ged` i prosjektroten.
 - **Disken er fasit**: ett tre per fil i `data/`. `endringer.ts` lagrer et halvt sekund etter siste endring. `slekt.local` i `localStorage` er en kopi, `slekt.vent` er trærne som ikke har kommet til disken, og `slekt.rev` utgavene de bygger på. `loadTrees` fletter dem ved oppstart (`start`).
-- Hver lagring oppgir utgaven den bygger på. Er filen endret et annet sted (412), lagres vårt som et eget tre, «… (kopi)» (`fork`). Ingenting overskrives i det stille. `refresh` henter nye utgaver når vinduet får fokus.
+- Hver lagring oppgir utgaven den bygger på. Er filen endret et annet sted (412), lagres vårt som et eget tre, «… (kopi)» (`fork`). Ingenting overskrives i det stille. `refresh` henter nye utgaver når vinduet får fokus, og `follow` ser etter dem hele tiden: `watch` i `visning.ts` spør om `data/merke` hvert 1,5 sekund, og trærne hentes bare når merket er nytt. Det venter mens man drar, skriver i et felt, har en dialog åpen eller bruker tidslinjen. Endringer utenfra beholder utsnittet og det valgte, og kan angres.
 - Slettede trær flyttes til `data/slettet/`. En fil som bare er borte, lagres på nytt fra kopien.
 - Finnes ikke serverdelen (404 på `data/`, som i de fleste testene), lagres det bare i nettleseren.
 - `unsaved()` er sann til alt ligger på disken. `beforeunload` i `visning.ts` stopper lukking av fanen, også for et halvskrevet felt eller en påbegynt dialog (`data-changed`).

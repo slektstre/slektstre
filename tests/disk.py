@@ -26,9 +26,9 @@ try:
         # Trærne som bare ligger i nettleseren fra før, kommer til disken av seg selv.
         berg=json.load(open('tests/berg.json',encoding='utf8'));c=ny();pg=side(c);pg.route('**/data/',lambda r:r.fulfill(status=404));pg.goto(srv.url);pg.set_input_files('#file','tests/berg.json');status(pg,'Lagret i denne nettleseren');lik('uten serverdelen brukes nettleseren',navn(),[])
         pg.unroute('**/data/');pg.reload();ok(pg);lik('treet flyttes til disken',[navn(),T(pg)],[['Familien Berg'],['Familien Berg',len(berg['people'])]])
-        c2=ny();p2=side(c2);p2.goto(srv.url);ok(p2);lik('en annen nettleser ser det samme treet',T(p2),T(pg))
+        c2=ny();p2=side(c2);p2.route('**/data/merke',lambda r:r.abort());p2.goto(srv.url);ok(p2);lik('en annen nettleser ser det samme treet',T(p2),T(pg))
         gi(pg,'Slekten Berg');ok(pg);lik('endring lagres i filen',navn(),['Slekten Berg'])
-        # Den andre fanen har en gammel utgave. Den overskriver aldri den nye.
+        # Den andre fanen har en gammel utgave, for den får ikke vite om endringer av seg selv (`merke` er stengt). Den overskriver aldri den nye.
         gi(p2,'Gammel');p2.wait_for_function("app.T.name==='Gammel (kopi)'",timeout=8000);ok(p2);lik('begge utgavene er tatt vare på',[navn(),'egen kopi' in p2.inner_text('#toast')],[['Gammel (kopi)','Slekten Berg'],True])
         p2.click('#treeBtn');p2.locator('#treeMenu [data-t]',has_text='Slekten Berg').click();gi(pg,'Berg 3');ok(pg);p2.evaluate("dispatchEvent(new Event('focus'))");p2.wait_for_function("app.T.name==='Berg 3'",timeout=8000);lik('fanen henter det nye når man kommer tilbake',T(p2)[0],'Berg 3')
         # Sletting flytter filen, og treet kommer ikke igjen fra kopien i den andre nettleseren.

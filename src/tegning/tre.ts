@@ -5,7 +5,7 @@ import { full, layout } from '../kjerne/plassering.ts';
 import { connect } from '../tilstand/endringer.ts';
 import { lager } from '../tilstand/lager.ts';
 import { $, SCREEN, T, calm, esc, nm, pair, rowAt, sideways, size, span, tre } from './felles.ts';
-import { camApply, fitCam, keepIn } from './kamera.ts';
+import { box, camApply, fitCam, keepIn, room } from './kamera.ts';
 import { cardTags, marked, tag } from './kort.ts';
 import { fanBand, geo, hiddenKids, limb, pairBox, pairs, target, thin, upAt, yearRings } from './linjer.ts';
 import { ringPath, taper } from './strek.ts';
@@ -20,7 +20,7 @@ import type { Kid, Spots } from './felles.ts';
 function paint(): void {
   const f = full(T()); tre.fullG = {}; tre.fullX = {}; for (const p in f.pos) { tre.fullG[p] = f.pos[p].g; tre.fullX[p] = f.pos[p].x; } tre.maxGen = f.rows.length;
 }
-export function draw({ pivot = lager.sel, fit = false, from = null }: DrawOptions = {}): void {
+export function draw({ pivot = lager.sel, fit = false, from = null, whole = false }: DrawOptions = {}): void {
   if (lager.view !== 'tree' || !T()) return;
   const ids = Object.keys(T().people); $('empty').hidden = !!ids.length || !lager.ready; $('bar').hidden = !ids.length;
   if (!ids.length) { ['nodes', 'links', 'pairs', 'bands'].forEach(i => $(i).innerHTML = ''); tre.els.clear(); tre.pairs = []; tre.linkEls.clear(); tre.cur = {}; $('acts').hidden = true; return; }
@@ -49,6 +49,7 @@ export function draw({ pivot = lager.sel, fit = false, from = null }: DrawOption
 
   // Den valgte personen blir stående i ro mens resten av treet flytter seg.
   duoMark();
+  if (whole && !lager.sel && $('time').hidden) { const r = room(), b = Object.keys(old).length ? box(old) : null, { x, y, k } = tre.cam; if (!b || b.a * k + x >= 0 && b.b * k + x <= r.w && b.c * k + y >= 0 && b.d * k + y <= r.h + 76) fit = true; }
   const c0 = { ...tre.cam }; let c1 = { ...tre.cam };
   const pv = [pivot, from].find(p => p && old[p] && to[p]);
   if (fit) c1 = fitCam(fit === true ? to : Object.fromEntries([...fit].filter(p => to[p]).map(p => [p, to[p]]))); else if (pv) { c1.x += (old[pv].x - to[pv].x) * tre.cam.k; c1.y += (old[pv].y - to[pv].y) * tre.cam.k; if (lager.sel && to[lager.sel]) c1 = keepIn(c1, to[lager.sel]); }

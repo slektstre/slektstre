@@ -3,7 +3,7 @@ import os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 import tjener
 sys.stdout.reconfigure(encoding='utf-8')
-SMÅ = ['flyt', 'slektskap', 'utsnitt', 'retning', 'lagring', 'koblinger', 'modus', 'gedcom', 'steder', 'kart', 'stedskart', 'bilder', 'disk', 'deling', 'mcp']
+SMÅ = ['flyt', 'slektskap', 'utsnitt', 'retning', 'lagring', 'koblinger', 'modus', 'gedcom', 'steder', 'kart', 'stedskart', 'bilder', 'disk', 'deling', 'mcp', 'kilder']
 if all(os.path.exists(os.path.join(tjener.ROT, f)) for f in ('slekt.GED', 'slekt.json')): SMÅ.append('gedcom ekte')
 FEIL = re.compile(r"^(ERR|FEIL|Traceback)|'bad': [1-9]|'miss': [1-9]|feil \[[^\]]", re.M)
 

@@ -8,6 +8,17 @@ Program for å lage, tegne og spille av slektstrær. Det kjører på din egen ma
 3. Dobbeltklikk på `Installer slektstre.cmd`. Advarer Windows om en ukjent utgiver, velger du «Mer info» og «Kjør likevel».
 4. Dobbeltklikk på `Start slektstre.cmd` hver gang du vil bruke programmet.
 
+## Finne kilder i Digitalarkivet
+Klikk på en person, og åpne «Finn i Digitalarkivet» i panelet til høyre. Programmet foreslår dåp, konfirmasjon, vigsel, begravelse, folketellinger og utvandring ut fra årstallene, stedene og familien som er lagt inn.
+
+- **Søk** åpner digitalarkivet.no med navn, år og sted fylt ut, og finner det som er skrevet av til søkbar tekst.
+- **Hele landet** er det samme søket uten sted. Prøv det når personen kan ha flyttet.
+- **Skannede bøker** viser kirkebøkene for stedet og tiden, også dem som bare finnes som bilder.
+
+Dåpen oppgir foreldrene, og fra 1877 som regel også fødselsårene deres. Legg dem inn, så foreslår programmet dåpen til foreldrene, og slik kommer du ett ledd bakover om gangen.
+
+Ingenting sendes før du klikker på en lenke. Personer som kan være i live, får ingen forslag.
+
 ## Bruke Claude i slektstreet
 Claude kan lese, bygge, utvide og redigere trærne dine. Du trenger appen [Claude for Windows](https://claude.com/download), og Slektstre må være installert som beskrevet over.
 

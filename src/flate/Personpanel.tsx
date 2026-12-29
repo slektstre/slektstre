@@ -16,6 +16,7 @@ import { askRemove } from './dialoger/sporsmal.ts';
 import { Felt, Kryss, Velg } from './Felt.tsx';
 import { Bilder } from './Bilder.tsx';
 import { Ikon } from './Ikon.tsx';
+import { Kildesok } from './Kildesok.tsx';
 import { Biter, IKart, Sted } from './Kartlenker.tsx';
 import { events, Hendelser, Kilder, Notat, Tillegg } from './Opplysninger.tsx';
 import { mapName, mapPlace } from './stedvalg.ts';
@@ -96,7 +97,7 @@ export function Personpanel({ T, p, edit, more, setMore, kin, setKin }: Props & 
       <label>Andre navn<Felt id="iAka" w={{ p, f: 'aka' }} verdi={(P.aka || []).join('; ')} title="Skill flere navn med semikolon" /></label></div>
     <Livet {...props} />
     {warn.map((s, i) => <p key={i} className="warn">{s}</p>)}
-    <Mer {...props} more={more} setMore={setMore} /><Familien T={T} p={p} open={kin} setOpen={setKin} />
+    <Mer {...props} more={more} setMore={setMore} /><Familien T={T} p={p} open={kin} setOpen={setKin} /><Kildesok T={T} p={p} />
     {index(T).un[p].map(u => <Familie key={u} {...props} u={u} />)}
     <div className="un">{!edit && <small style={{ fontSize: 14, color: 'var(--soft)' }}>Vil du endre noe? <button className="link" data-adv="rediger" onClick={() => setEdit(true)}>Bytt til Rediger</button>.</small>}
       <button data-do="family" onClick={() => runMenu('familier')}>Vis familien i tabell</button>{edit && <button className="bad" data-do="del" onClick={() => askRemove(T, p)}>Slett personen</button>}</div></>;

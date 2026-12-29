@@ -10,6 +10,7 @@ Program for å lage, tegne og spille av slektstrær. Bygges med Vite, TypeScript
   - `modell.ts` (`clean`, `index`, `kids`, `rekey`), `hendelser.ts`, `datoer.ts`, `steder.ts`, `reise.ts` (`journey`, stedene i et liv i rekkefølge), `felles.ts` (mål og små hjelpere)
   - `plassering.ts` (`layout`), `rekkefolge.ts` (`untangle`, `tracks`), `vifte.ts` (`fan`, `rings`)
   - `slektskap.ts` (`kinship`, `ties`), `tid.ts` (`times`)
+  - `kilder.ts` (`leads`, forslag til kilder i Digitalarkivet), `kommuner.ts` (`towns`)
   - `gedcom.ts`, `fletting.ts` (GEDCOM inn i treet), `samarbeid.ts` (`mergeTogether`, to utgaver av samme tre)
   - `tester/`: Vitest mot den samme oppdiktede slekten og tilfeldige slekter fra faste frø
 - `src/tilstand/`: tilstanden, i TypeScript.
@@ -24,7 +25,7 @@ Program for å lage, tegne og spille av slektstrær. Bygges med Vite, TypeScript
   - `koblinger.ts` (uthevingen `duo` for koblinger), `pref.ts` (`localStorage` for små valg)
 - `src/flate/`: grensesnittet i React. `flate.tsx` setter det inn i `index.html` (`mount` i `main.ts`, før `boot`).
   - `Topplinje.tsx`, `VisningMeny.tsx`, `Utsnitt.tsx` (bryteren nederst i treet), `Meny.tsx` (åpning og lukking), `Ikon.tsx`
-  - `Sidepanel.tsx`: velger mellom `Personpanel.tsx` og `Slektskap.tsx` (slektskap og koblinger). `Felt.tsx` er feltene som lagres når man er ferdig med dem, `Opplysninger.tsx` hendelser, notat og kilder, og `Kartlenker.tsx` lenkene i tekst: steder og nettadresser (`webBits` i `tekst.ts`). `Bilder.tsx` viser bildene i et notat, og `useBilder` er feltet der man slipper, limer inn eller velger dem
+  - `Sidepanel.tsx`: velger mellom `Personpanel.tsx` og `Slektskap.tsx` (slektskap og koblinger). `Felt.tsx` er feltene som lagres når man er ferdig med dem, `Opplysninger.tsx` hendelser, notat og kilder, `Kildesok.tsx` «Finn i Digitalarkivet», og `Kartlenker.tsx` lenkene i tekst: steder og nettadresser (`webBits` i `tekst.ts`). `Bilder.tsx` viser bildene i et notat, og `useBilder` er feltet der man slipper, limer inn eller velger dem
   - `Familier.tsx`: familietabellene, enten alle eller rundt `lager.focus`. `farger.ts`: fargene
   - `dialoger/`: `Dialog.tsx` viser den som ligger i `lager.dialog`, og `Skjema.tsx` er rammen. `LeggTil.tsx`, `Opplysning.tsx` (hendelser og notat), `Kildefelt.tsx` (kildene som en liste, der «Endre» åpner én av dem), `Flett.tsx` (fletting og rapport), `Hent.tsx` (fletting av treet fra en annen), `sporsmal.ts` (slette og gi navn)
   - `stedvalg.ts`: åpner kartvelgeren for steder, notater og gårdsnavn
@@ -130,6 +131,13 @@ Menyvalg er funksjoner i `adv` (`visning.ts`) og går gjennom `runMenu`. Slektsk
 - Før hver fletting lagres en sikkerhetskopi i `data/sikkerhetskopi/`. Går ikke det, endres ingenting. Etterpå blir man bedt om å sende treet tilbake, om ikke den andre alt har det samme (`compare`).
 - Bildene går gjennom `packTree` og `unpack` som ellers. Eieren planlegger å flytte dem til en felles tjeneste på nett, så treet bare har id eller adresse.
 - Hendelser har ikke id-er, og kobles etter innhold (`align`). Foreldre velges per barn, så ingen havner hos to par, og `ring` hindrer at noen blir sin egen forfader.
+
+## Kilder i Digitalarkivet
+`leads(T, p, now)` i `kjerne/kilder.ts` foreslår kilder til en person, og lager lenker til ferdig utfylte søk. Den er en ren funksjon og henter ingenting. `Kildesok.tsx` viser dem i «Finn i Digitalarkivet» i personpanelet.
+- **Hent aldri noe fra digitalarkivet.no med AI-verktøy eller skript.** Nettstedet har ikke noe API, og `robots.txt` stenger ute KI-roboter, også Claude. Brukeren åpner lenkene selv. Lenkeformatet er lest ut av åpne prosjekter på GitHub: `/search/persons/advanced` (avskrifter: `firstname`, `lastname`, `related_first_name`, `roles[]`, `related_roles[]`, `event_year_from`/`_to`, `birth_year_from`/`_to`, `m[]` kommune, `jt[]` folketelling, `sc[]=em` utvandring) og `/search/sources` (bøker: `from`, `to`, `m[]`, `lt[]`).
+- Barn står ofte uten etternavn i dåpen, så den søkes med fornavnet og faren. Ellers brukes farsnavnet uten endelse (`Hans*` finner både Hansen og Hansdatter). `genders[]` skal ikke brukes, for det skjuler alle uten oppgitt kjønn.
+- `towns` i `kommuner.ts` finner den historiske kommunen fra stedet slik det er skrevet. Finnes navnet flere steder, tas alle med når fylket ikke står der.
+- Den som kan være i live (ikke død, og født for under 100 år siden), får ingen forslag, så navnet ikke havner i en lenke. Sperrede år (`OPEN`) foreslås ikke.
 
 ## AI-tilgang (MCP)
 `server/mcp.ts` er en egen prosess som AI-programmet starter (`node server/mcp.ts`, stdio), uavhengig av om programmet kjører. `.mcp.json` kobler den til Claude Code. Den bruker `@modelcontextprotocol/server` og `zod`, som ikke er med i det bygde programmet.

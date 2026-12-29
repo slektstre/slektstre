@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { applyMerge, matchGedcom, mergePlan } from '../fletting.ts';
-import { readGedcom, toGedcom } from '../gedcom.ts';
+import { readGedcom, toGedcom, unread } from '../gedcom.ts';
 import { clean } from '../modell.ts';
 import { placeOf, spots } from '../steder.ts';
 import { berg, felt, id, tilfeldige } from './hjelp.ts';
@@ -9,6 +9,11 @@ const uten = (s: string) => s.replace(/@[IFKS]\d+@/g, '@');
 test('import, eksport og ny import gir samme fil', () => { const a = toGedcom(readGedcom(felt(), 'felt').T), b = toGedcom(readGedcom(a, 'felt').T); expect(b).toBe(a); });
 test('eksport og import av tilfeldige slekter beholder alle', () => { for (const T of [berg(), ...tilfeldige(20)]) { const N = readGedcom(toGedcom(T), T.name).T; expect(Object.values(N.people).map(p => [p.name, p.born, p.died])).toEqual(Object.values(T.people).map(p => [p.name, p.born, p.died])); expect(uten(toGedcom(N))).toBe(uten(toGedcom(T))); } });
 test('ukjente linjer følger med ut igjen', () => { const { T, report } = readGedcom('0 HEAD\n0 @I1@ INDI\n1 NAME Ola /Vik/\n1 _RART noe\n2 _MER mer\n0 TRLR', 'x'); expect(report.rest).toHaveLength(1); expect(toGedcom(T)).toContain('1 _RART noe\r\n2 _MER mer'); });
+test('interne linjer fra andre programmer vises ikke, men følger med ut igjen', () => {
+  const inn = ['1 _UID 0A1B', '1 CHAN', '2 DATE 1 JAN 2001', '3 TIME 12:00'], T = readGedcom(['0 HEAD', '0 @I1@ INDI', '1 NAME Ola /Vik/', ...inn, '1 OBJE', '2 FILE foto.jpg', '0 TRLR'].join('\n'), 'x').T, P = Object.values(T.people)[0];
+  expect(P.rest).toEqual([...inn, '1 OBJE', '2 FILE foto.jpg']); expect(unread(P.rest)).toEqual(['1 OBJE', '2 FILE foto.jpg']); expect(unread(inn)).toEqual([]); expect(unread()).toEqual([]);
+  expect(toGedcom(T)).toContain(inn.join('\r\n'));
+});
 test('lange notater med linjeskift og alfakrøll overlever', () => { const note = `Første @ linje\n\n${'ord med mellomrom '.repeat(60).trim()}`, T = clean({ people: { a: { name: 'Ola Vik', note } } }); expect(Object.values(readGedcom(toGedcom(T), 'x').T.people)[0].note).toBe(note); });
 test('steder på kartet og gårdsnavn overlever', () => {
   const T = clean({ places: { Vik: { lat: -60.5, lon: -5.25, name: 'Vik i dag', u: true } }, people: { a: { name: 'Ola Vik', loc: { Vik: 'Vik' }, ev: [{ t: 'birth', place: 'Vik' }] } } }), N = readGedcom(toGedcom(T), 'x').T;

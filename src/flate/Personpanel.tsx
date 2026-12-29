@@ -1,6 +1,7 @@
 // Opplysningene om den valgte personen. Bla og Rediger har de samme opplysningene på de samme plassene.
 // I Bla står de som ren tekst, og knappene som endrer noe, er borte.
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { unread } from '../kjerne/gedcom.ts';
 import { eventOf, find } from '../kjerne/hendelser.ts';
 import { index, kids, other } from '../kjerne/modell.ts';
 import { nameBits, placeOf } from '../kjerne/steder.ts';
@@ -65,7 +66,7 @@ function Familien({ T, p, open, setOpen }: { T: Tree; p: Id; open: boolean; setO
 
 /** `more` er om brukeren har åpnet eller lukket delen. Ellers er den åpen når det finnes noe der. */
 function Mer({ T, p, edit, more, setMore }: Props & { more: boolean | null; setMore: (on: boolean) => void }) {
-  const P = T.people[p], rest = (P.rest?.length || 0) + (P.ev || []).reduce((s, e) => s + (e.rest?.length || 0), 0);
+  const P = T.people[p], rest = [P, ...(P.ev || [])].reduce((s, o) => s + unread(o.rest).length, 0);
   const has = !!(P.altPar?.length || P.note || P.src || P.img || rest), open = more ?? has;
   return <details className="un" id="more" open={open}><summary onClick={e => { e.preventDefault(); setMore(!open); }}>Mer om personen</summary>
     <Notat T={T} s={P.note} at={P.at} /><Kilder l={P.src} /><Bilder l={P.img} />

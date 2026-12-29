@@ -16,6 +16,13 @@ export const autoKey = (m: Place) => (m.name || '') + (m.u ? ' (trolig)' : '');
 export const mapNote = (w: string, k: string, m: Place) => `Kart: ${w} = ${m.name || ''}, ${deg(m.lat, 'N', 'S')} ${deg(m.lon, 'E', 'W')}${m.u ? ' (antatt)' : ''}${k === autoKey(m) ? '' : ` [${k}]`}`;
 const HERE = 'Kart her: ';
 export function readMapNote(s: string): { w: string; key: string; v: Place } | null { const m = s.match(/^Kart: (.+?) = (.*), ([NS][\d.]+) ([EW][\d.]+)( \(antatt\))?(?: \[(.+)\])?$/), lat = m && unDeg(m[3], 'S'), lon = m && unDeg(m[4], 'W'); if (!m || lat === null || lon === null) return null; const v: Place = { lat: lat!, lon: lon! }; put(v, 'name', m[2]); if (m[5]) v.u = true; return { w: m[1], key: m[6] || autoKey(v), v }; }
+// Det andre programmer fører for sin egen del: id-er, og når posten ble laget og endret. Det sier ingenting om personen.
+const INTERNAL = /^(_?UID|CHAN|_?CREA|RIN)$/;
+/** Linjene i `rest` som kan være verdt å vise. Linjene under en intern linje hører til den. */
+export function unread(rest: string[] = []): string[] {
+  let under = Infinity;
+  return rest.filter(l => { const [n, tag] = l.trim().split(/\s+/), d = +n; if (d > under) return false; under = INTERNAL.test(tag) ? d : Infinity; return under === Infinity; });
+}
 export function toGedcom(T: Tree): string {
   const pid: Record<Id, string> = {}, fid: Record<Id, string> = {}, L = ['0 HEAD', '1 SOUR SLEKTSTRE', '1 GEDC', '2 VERS 5.5.1', '2 FORM LINEAGE-LINKED', '1 CHAR UTF-8', '1 SUBM @S1@'], ix = index(T), books = new Map<string, string>(), more: { f: string; partners: Id[]; kid: Id | null; ev?: Ev }[] = [], altIn: Record<string, string[]> = {}, altOf: Record<Id, string[]> = {};
   Object.keys(T.people).forEach((p, i) => pid[p] = `@I${i + 1}@`);

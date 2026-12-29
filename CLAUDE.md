@@ -113,7 +113,7 @@ Topplinjen har fem ting: treet, «Visning», «Kart», søk og «Fil», pluss br
 Menyvalg er funksjoner i `adv` (`visning.ts`) og går gjennom `runMenu`. Slektskap og koblinger følger med i PDF, PNG og SVG (`look` og `lineLook` i `eksport.ts`). Kartet får vite om endringer i treet gjennom `placesChanged`. Modulene i `tegning/` og `kart/` importerer hverandre på kryss, så kode som kjører når en modul lastes, skal bare bruke `felles.ts` og sin egen modul.
 
 ## GEDCOM og fletting
-- `Core.readGedcom` gir `{T, report}`. Rapporten sier hva som ble tolket annerledes enn feltet sier. Særreglene (`CHR` som gård, bosted eller dåp, årstall i stedfeltet) gjelder bare filer fra BROSKEEP. Ukjente linjer havner i `rest` og skrives ut igjen.
+- `Core.readGedcom` gir `{T, report}`. Rapporten sier hva som ble tolket annerledes enn feltet sier. Særreglene (`CHR` som gård, bosted eller dåp, årstall i stedfeltet) gjelder bare filer fra BROSKEEP. Ukjente linjer havner i `rest` og skrives ut igjen. Panelet teller bare dem `unread` slipper gjennom, ikke interne id-er og endringstidspunkter.
 - Import, eksport og ny import skal gi samme tre, og samme fil.
 - `Core.matchGedcom`, `mergePlan` og `applyMerge` er rene funksjoner. Treet vinner alltid: bare det som mangler, fylles inn, og forskjeller krever et valg. Er det tvil om hvem noen er, gjettes det aldri.
 - I programmet: «Flett inn GEDCOM …». Sikkerhetskopien må lastes ned før noe endres.
